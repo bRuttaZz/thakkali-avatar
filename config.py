@@ -1,4 +1,7 @@
 import os
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
 
 # display
 SCREEN_SIZE = (320, 240)
@@ -9,7 +12,7 @@ AVATAR_POS = (0, 104)
 TEXT_BOX = (76, 10, 312, 96)
 STATUS_POS = (316, 236)
 
-FONT_PATH = os.environ.get("AVATAR_FONT", "/usr/share/fonts/opentype/unifont/unifont.otf")
+FONT_PATH = os.environ.get("AVATAR_FONT", str(ROOT / "assets" / "fonts" / "unifont.otf"))
 FONT_SIZE = 16
 LINE_HEIGHT = 19
 

@@ -112,4 +112,7 @@ Read `seq`, copy slot `(seq // 2) % 2`, re-read `seq`; if it moved by more than 
 
 ## Licence
 
-GPLv3. Font: GNU Unifont (GPLv2+ with font exception), from Debian `fonts-unifont`.
+GPLv3. Font: GNU Unifont 15.1.01 (GPLv2+), bundled in `assets/fonts/` with its copyright notice.
+
+## Preview 
+<img width="400px" src="assets/story.gif" >
