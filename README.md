@@ -1,0 +1,115 @@
+# thakkali-avatar
+
+> Meant to work along with [bruttazz/thakkali](https://github.com/bruttazz/thakkali).
+
+A pixel-art tomato that sits at its desk on a small 320×240 screen. It reacts to the voice
+pipeline: it peeks on a wakeword, swivels round to listen, thinks, talks, and dozes off when idle.
+Rendered with Pillow; controlled over a small HTTP API.
+
+![logo](assets/logo-160.png)
+
+## Run
+
+Everything runs in docker (`make help` lists targets).
+
+```sh
+make run        # service + demo window (X11 / XWayland)
+make headless   # service only
+make demo       # scripted interaction against the running service
+make check      # run every example in docs/curl.md, check responses
+make viewer     # extra viewer process on the shared frame buffer
+make out        # regenerate out/ previews and assets/ logo
+make stop
+```
+
+## Architecture
+
+```mermaid
+flowchart LR
+    client[voice pipeline / curl] -- HTTP --> api[api thread<br/>Flask]
+    api -- commands --> q[(queue)]
+    q --> anim[animator thread<br/>state machine + Life]
+    anim -- compose 320x240 RGB --> fb[(frame buffer<br/>mmap, double-buffered)]
+    fb --> win[viewer<br/>Tk window, main thread]
+    fb -. any process .-> ext[SPI driver / snapshot]
+```
+
+| file | role |
+|---|---|
+| `avatar/sprite.py` | the tomato and its room, drawn from a `Pose` |
+| `avatar/scene.py` | full screen: text log, avatar, status line |
+| `avatar/life.py` | random blinks and breathing |
+| `avatar/animator.py` | states, timeouts, chair swivel, text reveal, sleep |
+| `avatar/api.py` | HTTP API, queues commands for the animator |
+| `avatar/framebuffer.py` | shared frame buffer |
+| `avatar/viewer.py` | demo window (`python -m avatar.viewer` to run standalone) |
+| `config.py` | sizes, colours, timings, paths |
+
+## States
+
+```mermaid
+stateDiagram-v2
+    idle --> wakeword: wakeword
+    wakeword --> listening: listening
+    wakeword --> idle: WAKE_TIMEOUT
+    listening --> thinking
+    listening --> idle: LISTEN_TIMEOUT
+    thinking --> talking
+    talking --> interrupted
+    interrupted --> thinking
+    interrupted --> idle: LISTEN_TIMEOUT
+    talking --> happy: command happy
+    happy --> idle: HAPPY_SECS
+    talking --> idle
+    idle --> sleeping: SLEEP_AFTER
+    sleeping --> wakeword
+```
+
+Facing the desk: `idle`, `wakeword` (peeks over its shoulder), `sleeping`.
+Facing the viewer: `listening`, `thinking`, `talking`, `interrupted`, `happy`.
+The monitor only updates while working.
+
+## API
+
+Every command with a curl example: [docs/curl.md](docs/curl.md) (`make check` runs them all against
+the running service). All `POST` bodies are JSON. Responses are `202 {"ok": true}` or `400 {"ok": false, "error": ...}`.
+
+| endpoint | body | effect |
+|---|---|---|
+| `GET /status` | | state, text entries, chair angle, frame |
+| `POST /state` | `{"state": "idle\|wakeword\|listening\|thinking\|talking\|interrupted\|sleeping"}` | change state |
+| `POST /text` | `{"role": "user\|assistant\|thought", "text": "...", "append": false}` | show text |
+| `POST /thoughts` | `{"thoughts": ["...", ...]}` | pool of idle thoughts, rotated every `THOUGHT_EVERY` |
+| `POST /command` | `{"name": "happy\|sleep\|wake\|clear"}` | one-off actions |
+
+Text roles: `user` is faded grey (what was heard), `assistant` is bright (the reply, revealed word by
+word while talking), `thought` is dusty red (idle musings). A `user` text after a reply starts a new
+exchange. `append: true` adds to the latest entry of that role (streaming); otherwise it replaces it.
+Only the newest wrapped lines are shown; the log scrolls up smoothly as it grows.
+
+```sh
+curl -X POST localhost:5055/state -H 'content-type: application/json' -d '{"state":"listening"}'
+curl -X POST localhost:5055/text  -H 'content-type: application/json' -d '{"role":"user","text":"what time is it","append":true}'
+```
+
+## Frame buffer
+
+`AVATAR_FRAME_PATH` (default `/dev/shm/thakkali-avatar.frame`), a little-endian header then two
+RGB888 slots:
+
+| offset | type | field |
+|---|---|---|
+| 0 | 4 bytes | magic `TKAV` |
+| 4 | u16 | width |
+| 6 | u16 | height |
+| 8 | u32 | published slot |
+| 12 | u64 | seq: odd while writing, even when published |
+| 32 | w·h·3 | slot 0 |
+| 32 + w·h·3 | w·h·3 | slot 1 |
+
+Read `seq`, copy slot `(seq // 2) % 2`, re-read `seq`; if it moved by more than 1, retry.
+`FrameBuffer.attach(path)` does this for Python readers.
+
+## Licence
+
+GPLv3. Font: GNU Unifont (GPLv2+ with font exception), from Debian `fonts-unifont`.
