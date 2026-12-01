@@ -1,7 +1,7 @@
 #!/bin/sh
 # Drive a running avatar service through a full interaction using the HTTP API.
 URL=${URL:-http://localhost:5055}
-post() { curl -s -X POST "$URL/$1" -H 'content-type: application/json' -d "$2" >/dev/null; }
+post() { curl -s -X POST "$URL/$1" -H 'content-type: application/json' -H "Authorization: Bearer $THAKKALI_SECRET" -d "$2" >/dev/null; }
 
 post text '{"role":"thought","text":"hmm, maybe the wakeword model needs more negative samples..."}'
 sleep 4

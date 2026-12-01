@@ -3,6 +3,8 @@
 Start the service first (`make run` or `make headless`); it listens on `localhost:5055`.
 Every `POST` returns `202 {"ok": true}`, or `400 {"ok": false, "error": "..."}` for a bad request.
 Commands are queued and applied on the next animation frame (1/12 s).
+If the service runs with `THAKKALI_SECRET` set, add `-H "Authorization: Bearer $THAKKALI_SECRET"` to
+each command (`make check` does this for you); without it you get `401`.
 
 ## Status
 

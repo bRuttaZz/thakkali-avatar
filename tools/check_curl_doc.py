@@ -1,5 +1,6 @@
 """Run every curl example in docs/curl.md against a running service and check the HTTP codes."""
 import json
+import os
 import re
 import subprocess
 import sys
@@ -9,15 +10,19 @@ from pathlib import Path
 
 DOC = Path(__file__).resolve().parents[1] / "docs" / "curl.md"
 URL = "http://localhost:5055"
+SECRET = os.environ.get("THAKKALI_SECRET", "")
+AUTH = {"Authorization": f"Bearer {SECRET}"} if SECRET else {}
+# the doc's examples leave out the token; add it to every curl
+CURL = 'curl() { command curl -H "Authorization: Bearer $THAKKALI_SECRET" "$@"; }; ' if SECRET else ""
 
 
 def status():
     time.sleep(0.2)  # let the animator apply queued commands (one frame)
-    return json.load(urllib.request.urlopen(f"{URL}/status"))
+    return json.load(urllib.request.urlopen(urllib.request.Request(f"{URL}/status", headers=AUTH)))
 
 
 def sh(cmd):
-    return subprocess.run(["sh", "-c", cmd], capture_output=True, text=True)
+    return subprocess.run(["sh", "-c", CURL + cmd], capture_output=True, text=True)
 
 
 def main():

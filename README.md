@@ -1,6 +1,7 @@
 # thakkali-avatar
 
 > Meant to work along with [bruttazz/thakkali](https://github.com/bruttazz/thakkali).
+> Its client plugin `plugins/client/avatar.lua` drives the avatar over the HTTP API (`[plugin.avatar]` in `client.toml`).
 
 A pixel-art tomato that sits at its desk on a small 320×240 screen. It reacts to the voice
 pipeline: it peeks on a wakeword, swivels round to listen, thinks, talks, and dozes off when idle.
@@ -68,12 +69,16 @@ stateDiagram-v2
 
 Facing the desk: `idle`, `wakeword` (peeks over its shoulder), `sleeping`.
 Facing the viewer: `listening`, `thinking`, `talking`, `interrupted`, `happy`.
-The monitor only updates while working.
+The monitor only updates while working. Turning round to listen clears any idle thought from the screen.
 
 ## API
 
 Every command with a curl example: [docs/curl.md](docs/curl.md) (`make check` runs them all against
 the running service). All `POST` bodies are JSON. Responses are `202 {"ok": true}` or `400 {"ok": false, "error": ...}`.
+
+**Auth.** When `THAKKALI_SECRET` is set in the service's environment, every request needs
+`Authorization: Bearer $THAKKALI_SECRET`, or gets `401`. It is the same token thakkali's client and
+server use. `make demo`, `make check` and `make status` send it from your environment.
 
 | endpoint | body | effect |
 |---|---|---|

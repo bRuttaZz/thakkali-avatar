@@ -1,13 +1,23 @@
+import hmac
+
 from flask import Flask, jsonify, request
+
+import config
 
 from avatar.animator import ROLES, STATES
 
 COMMANDS = ("happy", "sleep", "wake", "clear")
 
 
-def create_app(commands, status):
+def create_app(commands, status, secret=config.SECRET):
     """Flask app that validates requests and queues them for the animator thread."""
     app = Flask(__name__)
+
+    @app.before_request
+    def check_token():
+        given = request.headers.get("Authorization", "")
+        if secret and not hmac.compare_digest(given.encode(), f"Bearer {secret}".encode()):
+            return jsonify(ok=False, error="missing or wrong token"), 401
 
     def body():
         return request.get_json(silent=True) or {}

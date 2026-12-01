@@ -53,5 +53,6 @@ FRAME_PATH = os.environ.get("AVATAR_FRAME_PATH", "/dev/shm/thakkali-avatar.frame
 # api / window
 API_HOST = os.environ.get("AVATAR_HOST", "0.0.0.0")
 API_PORT = int(os.environ.get("AVATAR_PORT", "5055"))
+SECRET = os.environ.get("THAKKALI_SECRET", "")   # when set, requests need "Authorization: Bearer <secret>"
 WINDOW_TITLE = "thakkali demo-window"
 WINDOW_SCALE = int(os.environ.get("AVATAR_WINDOW_SCALE", "2"))

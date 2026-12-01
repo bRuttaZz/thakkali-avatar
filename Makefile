@@ -22,7 +22,7 @@ viewer:          ## open another viewer attached to the running service
 	$(PY) -m avatar.viewer
 
 status:          ## print the service status
-	@curl -s $(URL)/status; echo
+	@curl -s -H "Authorization: Bearer $$THAKKALI_SECRET" $(URL)/status; echo
 
 demo:            ## play a scripted interaction against the running service
 	URL=$(URL) sh tools/demo.sh

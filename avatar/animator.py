@@ -54,10 +54,12 @@ class Animator(threading.Thread):
         self.state, self.since, self.touched = state, now, now
         if prev == "sleeping" and state != "sleeping":
             self.jolt = 3
-        if state == "talking":
-            self.revealed = 0.0
+        if state == "thinking" and prev == "talking" and self.entries and self.entries[-1][0] == "assistant":
+            self.revealed = float(len(self.entries[-1][1].split()))   # paused mid-reply: all of it was said
         if state == "sleeping":
             self.entries = []
+        if state == "listening":
+            self.entries = [e for e in self.entries if e[0] != "thought"]
         if state == "idle":
             self.thought_at = now + config.IDLE_TEXT_HOLD
         current = self.turn[-1] if self.turn else self.chair
@@ -79,6 +81,8 @@ class Animator(threading.Thread):
             self.entries[-1] = (role, f"{old} {text}".strip() if append else text)
         else:
             self.entries.append((role, text))
+            if role == "assistant":
+                self.revealed = 0.0
 
     def _command(self, cmd):
         kind, *args = cmd
@@ -174,11 +178,16 @@ class Animator(threading.Thread):
         if self.state == "sleeping":
             t = time.monotonic() - self.since
             return [("thought", "*yawn*")] if 2 <= t < 5 else []
-        if self.state == "talking" and entries and entries[-1][0] == "assistant":
-            words = entries[-1][1].split()
-            entries[-1] = ("assistant", " ".join(words[: max(1, int(self.revealed))]))
-        if self.state == "thinking" and (not entries or entries[-1][0] != "assistant"):
-            entries.append(("assistant", "." * (self.tick // 4 % 3 + 1)))
+        replying = entries and entries[-1][0] == "assistant"
+        if self.state in ("talking", "thinking") and replying:
+            shown = int(self.revealed) if self.state == "thinking" else max(1, int(self.revealed))
+            entries[-1] = ("assistant", " ".join(entries[-1][1].split()[:shown]))
+        if self.state == "thinking":
+            dots = "." * (self.tick // 4 % 3 + 1)
+            if replying:
+                entries[-1] = ("assistant", f"{entries[-1][1]} {dots}".strip())
+            else:
+                entries.append(("assistant", dots))
         return entries
 
     # ---- loop -------------------------------------------------------------
