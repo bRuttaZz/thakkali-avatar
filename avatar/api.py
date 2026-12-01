@@ -2,7 +2,7 @@ import hmac
 
 from flask import Flask, jsonify, request
 
-import config
+from avatar import config
 
 from avatar.animator import ROLES, STATES
 

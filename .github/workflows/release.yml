@@ -1,0 +1,24 @@
+# Pushing a v* tag builds the wheel and sdist (version taken from the tag) and publishes them
+# as a GitHub release. Tags with a hyphen (v1.0.0-rc1) become pre-releases.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv version "${GITHUB_REF_NAME#v}" --frozen
+      - run: uv build
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$GITHUB_REF_NAME" in *-*) pre=--prerelease ;; *) pre= ;; esac
+          gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --generate-notes $pre

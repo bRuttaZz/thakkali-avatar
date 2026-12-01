@@ -3,7 +3,7 @@ from functools import cache
 
 from PIL import Image, ImageDraw, ImageFont
 
-import config
+from avatar import config
 from avatar.sprite import Pose, render, zzz_pixels
 
 ROLE_COLOR = {"user": config.USER_FG, "assistant": config.FG, "thought": config.THOUGHT_FG}

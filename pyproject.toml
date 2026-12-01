@@ -1,11 +1,24 @@
 [project]
 name = "thakkali-avatar"
-version = "0.1.0"
+version = "0.1.0"   # releases take the version from the git tag
 description = "Pixel-art tomato avatar for a 320x240 screen, driven over HTTP"
 readme = "README.md"
 license = "GPL-3.0-or-later"
+license-files = ["LICENSE", "avatar/fonts/unifont-COPYRIGHT"]
 requires-python = ">=3.11"
 dependencies = ["pillow", "flask"]
 
-[tool.uv]
-package = false
+[project.scripts]
+thakkali-avatar = "avatar.__main__:main"
+thakkali-avatar-viewer = "avatar.viewer:run"
+
+[project.urls]
+Repository = "https://github.com/bRuttaZz/thakkali-avatar"
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "avatar"
+module-root = ""

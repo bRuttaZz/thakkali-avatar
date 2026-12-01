@@ -6,7 +6,7 @@ import tkinter as tk
 
 from PIL import Image, ImageTk
 
-import config
+from avatar import config
 from avatar.framebuffer import FrameBuffer
 
 

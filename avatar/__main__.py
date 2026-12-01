@@ -9,7 +9,7 @@ import threading
 
 from werkzeug.serving import make_server
 
-import config
+from avatar import config
 from avatar.animator import Animator
 from avatar.api import create_app
 from avatar.framebuffer import FrameBuffer

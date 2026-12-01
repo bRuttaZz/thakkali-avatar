@@ -1,7 +1,7 @@
 import math
 import random
 
-import config
+from avatar import config
 
 
 class Life:

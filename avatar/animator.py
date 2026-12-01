@@ -4,7 +4,7 @@ import threading
 import time
 from dataclasses import replace
 
-import config
+from avatar import config
 from avatar.life import Life
 from avatar.scene import TextView, compose
 from avatar.sprite import Pose

@@ -1,5 +1,9 @@
 # thakkali-avatar
 
+[![GPLv3 License](https://img.shields.io/badge/License-GPL%20v3-yellow.svg)](https://opensource.org/licenses/)
+![Workflow status](https://github.com/bruttazz/thakkali-avatar/actions/workflows/release.yml/badge.svg)
+[![Release](https://img.shields.io/github/release/bruttazz/thakkali-avatar.svg?style=flat-square)](https://github.com/bruttazz/thakkali-avatar/releases/latest)
+
 > Meant to work along with [bruttazz/thakkali](https://github.com/bruttazz/thakkali).
 > Its client plugin `plugins/client/avatar.lua` drives the avatar over the HTTP API (`[plugin.avatar]` in `client.toml`).
 
@@ -9,7 +13,24 @@ Rendered with Pillow; controlled over a small HTTP API.
 
 ![logo](assets/logo-160.png)
 
-## Run
+## Install
+
+Each `v*` tag publishes a release with a wheel. On the machine with the screen:
+
+```sh
+uv tool install https://github.com/bRuttaZz/thakkali-avatar/releases/download/v0.1.0/thakkali_avatar-0.1.0-py3-none-any.whl
+# or straight from the tag: uv tool install git+https://github.com/bRuttaZz/thakkali-avatar@v0.1.0
+thakkali-avatar                 # service + demo window; --no-window for headless, --port to move it
+thakkali-avatar-viewer          # another window on the running service's frame buffer
+```
+
+While the repo is private, fetch the wheel with `gh release download v0.1.0 -R bRuttaZz/thakkali-avatar`
+and install the file, or use the `git+ssh://git@github.com/bRuttaZz/thakkali-avatar@v0.1.0` form.
+Set `THAKKALI_SECRET` in its environment to require the token.
+
+To release: `git tag v0.2.0 && git push origin v0.2.0`. The version comes from the tag.
+
+## Develop
 
 Needs [uv](https://docs.astral.sh/uv/) and Python ≥ 3.11 with Tk (`make help` lists targets).
 Dependencies go in `.venv` (pinned in `uv.lock`), the uv cache in `.cache/`.
@@ -45,7 +66,7 @@ flowchart LR
 | `avatar/api.py` | HTTP API, queues commands for the animator |
 | `avatar/framebuffer.py` | shared frame buffer |
 | `avatar/viewer.py` | demo window (`python -m avatar.viewer` to run standalone) |
-| `config.py` | sizes, colours, timings, paths |
+| `avatar/config.py` | sizes, colours, timings, paths |
 
 ## States
 
@@ -118,7 +139,7 @@ Read `seq`, copy slot `(seq // 2) % 2`, re-read `seq`; if it moved by more than 
 
 ## Licence
 
-GPLv3. Font: GNU Unifont 15.1.01 (GPLv2+), bundled in `assets/fonts/` with its copyright notice.
+GPLv3. Font: GNU Unifont 15.1.01 (GPLv2+), bundled in `avatar/fonts/` with its copyright notice.
 
 ## Preview 
 <img width="400px" src="assets/story.gif" >

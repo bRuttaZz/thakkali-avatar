@@ -1,11 +1,9 @@
-import sys
 from dataclasses import replace
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import config
+from avatar import config
 from avatar.animator import quick_turn
 from avatar.life import Life
 from avatar.scene import TextView, compose, font
