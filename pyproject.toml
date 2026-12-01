@@ -1,0 +1,11 @@
+[project]
+name = "thakkali-avatar"
+version = "0.1.0"
+description = "Pixel-art tomato avatar for a 320x240 screen, driven over HTTP"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+requires-python = ">=3.11"
+dependencies = ["pillow", "flask"]
+
+[tool.uv]
+package = false

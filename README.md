@@ -10,16 +10,17 @@ Rendered with Pillow; controlled over a small HTTP API.
 
 ## Run
 
-Everything runs in docker (`make help` lists targets).
+Needs [uv](https://docs.astral.sh/uv/) and Python ≥ 3.11 with Tk (`make help` lists targets).
+Dependencies go in `.venv` (pinned in `uv.lock`), the uv cache in `.cache/`.
 
 ```sh
-make run        # service + demo window (X11 / XWayland)
+make sync       # create .venv
+make run        # service + demo window, Ctrl-C to stop
 make headless   # service only
-make demo       # scripted interaction against the running service
+make demo       # scripted interaction against the running service (another terminal)
 make check      # run every example in docs/curl.md, check responses
 make viewer     # extra viewer process on the shared frame buffer
 make out        # regenerate out/ previews and assets/ logo
-make stop
 ```
 
 ## Architecture
