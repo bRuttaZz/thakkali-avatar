@@ -125,6 +125,8 @@ class Animator(threading.Thread):
             self._enter("idle")
         elif s == "idle" and now - self.since > config.SLEEP_AFTER:
             self._enter("sleeping")
+        elif s == "sleeping" and now - self.since > config.WAKE_AFTER:
+            self._enter("idle")
         if s == "idle" and now >= self.thought_at and self.thoughts:
             self.entries = [("thought", self.rng.choice(self.thoughts))]
             self.thought_at = now + config.THOUGHT_EVERY

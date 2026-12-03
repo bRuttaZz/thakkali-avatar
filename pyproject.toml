@@ -1,6 +1,6 @@
 [project]
 name = "thakkali-avatar"
-version = "0.1.0"   # releases take the version from the git tag
+version = "1.0.0"   # releases take the version from the git tag
 description = "Pixel-art tomato avatar for a 320x240 screen, driven over HTTP"
 readme = "README.md"
 license = "GPL-3.0-or-later"

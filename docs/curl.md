@@ -35,7 +35,8 @@ Automatic transitions (seconds, set in `config.py`):
 | listening, interrupted | idle | `LISTEN_TIMEOUT` 10 with no new speech |
 | thinking | idle | `THINK_TIMEOUT` 30 |
 | talking | idle | `TALK_TIMEOUT` 60 with no updates |
-| idle | sleeping | `SLEEP_AFTER` 180 |
+| idle | sleeping | `SLEEP_AFTER` 300 |
+| sleeping | idle | `WAKE_AFTER` 300: back to work, with thoughts again |
 
 ## Text
 

@@ -85,6 +85,7 @@ stateDiagram-v2
     happy --> idle: HAPPY_SECS
     talking --> idle
     idle --> sleeping: SLEEP_AFTER
+    sleeping --> idle: WAKE_AFTER
     sleeping --> wakeword
 ```
 
